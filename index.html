@@ -361,6 +361,37 @@ function restartQuiz() {
 
 showQuestion();
 
+<script type="module">
+  import { createClient } from
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL =
+    'https://jibpjiuorlkfdcwkraox.supabase.co';
+
+  const SUPABASE_KEY =
+    'sb_publishable_fKonMDosUEE4YCYcTg8w_w_G6NSVieq';
+
+  const supabaseClient = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  // Memeriksa koneksi autentikasi
+  const { data, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error('Koneksi gagal:', error.message);
+  } else {
+    console.log('Supabase berhasil terhubung!');
+    console.log('Sesi pengguna:', data.session);
+  }
+
+  // Supaya bisa digunakan oleh kode berikutnya
+  window.supabaseClient = supabaseClient;
+</script>
+</body>
+  
 </script>
 
 </body>
