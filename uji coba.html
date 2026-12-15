@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Master</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  background: #1e293b;
+  width: 100%;
+  max-width: 550px;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 10px 35px #0005;
+}
+
+h1 {
+  text-align: center;
+  color: #38bdf8;
+}
+
+.subtitle {
+  text-align: center;
+  color: #94a3b8;
+}
+
+.progress {
+  background: #334155;
+  height: 8px;
+  border-radius: 10px;
+  margin: 20px 0;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background: #38bdf8;
+  height: 100%;
+  width: 0%;
+  transition: width 0.3s;
+}
+
+.question {
+  font-size: 20px;
+  margin: 25px 0;
+}
+
+.answers button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  background: #334155;
+  color: white;
+  cursor: pointer;
+  text-align: left;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+.answers button:hover:not(:disabled) {
+  background: #0369a1;
+}
+
+.answers button:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.answers button.correct {
+  background: #15803d;
+}
+
+.answers button.wrong {
+  background: #b91c1c;
+}
+
+#feedback {
+  min-height: 24px;
+  text-align: center;
+  margin: 15px 0;
+  font-weight: bold;
+}
+
+.next-btn, .restart-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #0ea5e9;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.next-btn:hover, .restart-btn:hover {
+  background: #0284c7;
+}
+
+#result {
+  display: none;
+  text-align: center;
+}
+
+.score {
+  font-size: 45px;
+  color: #38bdf8;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="quiz">
+
+<h1>QUIZ MASTER</h1>
+<p class="subtitle">Uji pengetahuan dan kemampuanmu!</p>
+
+<div id="quiz-content">
+
+<p id="number">Pertanyaan 1</p>
+
+<div class="progress">
+  <div class="progress-bar" id="progress"></div>
+</div>
+
+<div class="question" id="question"></div>
+
+<div class="answers" id="answers"></div>
+
+<div id="feedback"></div>
+
+<button class="next-btn" id="next" onclick="nextQuestion()" hidden>
+  Pertanyaan Berikutnya
+</button>
+
+</div>
+
+<div id="result">
+  <h2>KUIS SELESAI!</h2>
+  <p>Skor akhir kamu:</p>
+  <div class="score" id="score"></div>
+  <p id="message"></p>
+  <button class="restart-btn" onclick="restartQuiz()">
+    Ulangi Kuis
+  </button>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+{
+  question: "Apa kepanjangan dari HTML?",
+  answers: [
+    "HyperText Markup Language",
+    "HighText Machine Language",
+    "HyperTool Multi Language",
+    "HomeText Markup Language"
+  ],
+  correct: 0
+},
+{
+  question: "Apa fungsi utama CSS?",
+  answers: [
+    "Mengelola database",
+    "Mengatur tampilan website",
+    "Membuat sistem operasi",
+    "Menghapus file"
+  ],
+  correct: 1
+},
+{
+  question: "Bahasa pemrograman yang berjalan di browser adalah?",
+  answers: [
+    "JavaScript",
+    "C++",
+    "Assembly",
+    "SQL"
+  ],
+  correct: 0
+},
+{
+  question: "Apa fungsi tag <h1> dalam HTML?",
+  answers: [
+    "Membuat gambar",
+    "Membuat paragraf",
+    "Membuat judul utama",
+    "Membuat tabel"
+  ],
+  correct: 2
+},
+{
+  question: "Apa kepanjangan dari URL?",
+  answers: [
+    "Universal Reading Link",
+    "Uniform Resource Locator",
+    "United Resource Language",
+    "Universal Reference Location"
+  ],
+  correct: 1
+}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+
+  answered = false;
+
+  const q = questions[currentQuestion];
+
+  document.getElementById("number").textContent =
+    `Pertanyaan ${currentQuestion + 1} dari ${questions.length}`;
+
+  document.getElementById("question").textContent = q.question;
+
+  document.getElementById("progress").style.width =
+    `${(currentQuestion / questions.length) * 100}%`;
+
+  document.getElementById("feedback").textContent = "";
+
+  document.getElementById("next").hidden = true;
+
+  const answerBox = document.getElementById("answers");
+  answerBox.innerHTML = "";
+
+  q.answers.forEach((answer, index) => {
+
+    const button = document.createElement("button");
+
+    button.textContent = answer;
+
+    button.onclick = () => selectAnswer(index, button);
+
+    answerBox.appendChild(button);
+
+  });
+}
+
+function selectAnswer(index, button) {
+
+  if (answered) return;
+
+  answered = true;
+
+  const q = questions[currentQuestion];
+  const buttons = document.querySelectorAll(".answers button");
+
+  buttons.forEach((btn, i) => {
+
+    btn.disabled = true;
+
+    if (i === q.correct) {
+      btn.classList.add("correct");
+    }
+
+  });
+
+  if (index === q.correct) {
+
+    score++;
+
+    document.getElementById("feedback").textContent =
+      "Benar! Jawaban kamu tepat.";
+
+    document.getElementById("feedback").style.color = "#4ade80";
+
+  } else {
+
+    button.classList.add("wrong");
+
+    document.getElementById("feedback").textContent =
+      "Kurang tepat. Coba lagi di kesempatan berikutnya.";
+
+    document.getElementById("feedback").style.color = "#f87171";
+
+  }
+
+  document.getElementById("next").hidden = false;
+
+  if (currentQuestion === questions.length - 1) {
+    document.getElementById("next").textContent = "Lihat Hasil";
+  } else {
+    document.getElementById("next").textContent =
+      "Pertanyaan Berikutnya";
+  }
+
+}
+
+function nextQuestion() {
+
+  currentQuestion++;
+
+  if (currentQuestion < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+
+}
+
+function showResult() {
+
+  document.getElementById("quiz-content").style.display = "none";
+
+  document.getElementById("result").style.display = "block";
+
+  const finalScore = Math.round(
+    (score / questions.length) * 100
+  );
+
+  document.getElementById("score").textContent =
+    finalScore + "/100";
+
+  document.getElementById("progress").style.width = "100%";
+
+  document.getElementById("message").textContent =
+    finalScore >= 80 ? "Luar biasa! Pengetahuanmu hebat!" :
+    finalScore >= 60 ? "Bagus! Terus tingkatkan kemampuanmu!" :
+    "Tetap semangat dan terus belajar!";
+}
+
+function restartQuiz() {
+
+  currentQuestion = 0;
+  score = 0;
+
+  document.getElementById("quiz-content").style.display = "block";
+
+  document.getElementById("result").style.display = "none";
+
+  showQuestion();
+
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
